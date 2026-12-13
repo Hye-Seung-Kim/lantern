@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { PLACES, local, place } from '../../shared/data.ts'
-import { api, useApi, usePlaceInfo, walk, when, type Status, type Summary } from '../lib/api.ts'
+import { api, dayOffset, hhmm, shortDay, useApi, usePlaceInfo, walk, when, type BiltTable, type RentDay, type Status, type Summary } from '../lib/api.ts'
 import { NEED, count, greeted, isRegular, litPlaces, matchesOf, reset, set, shareLocation, useStore, via } from '../lib/store.ts'
 import { Avatar, Badge, Btn, Card, Chevron, Chip, MiniMap, Row, Screen, Sheet, Small, Title, Toggle, Usual, type Mood } from '../ui.tsx'
 import { since } from './spots.tsx'
@@ -14,9 +14,20 @@ export function Me() {
     <div className="chips"><Badge tone="glow">{s.lamp.on ? 'Lamplighter' : 'Newcomer'}</Badge><button onClick={() => nav('/map/explore')}><Badge tone="blue">Exploring Williamsburg</Badge></button></div>
     <div className="points"><span>Bilt points</span><div><b className="num">{b.data?.points != null ? b.data.points.toLocaleString('en-US') : '–'}</b>{b.data ? `${b.data.tier ?? 'Bilt'} tier · live from your account` : st.data?.signedIn ? b.error ? 'Bilt didn’t answer' : 'Reading your account' : <button onClick={() => nav('/start/connect')} style={{ textDecoration: 'underline', textUnderlineOffset: 3, minHeight: 32 }}>Connect Bilt to see them</button>}</div></div>
     {moved && <Card className="flat"><Row className="strong" title="New lease, new hood" sub={`Bilt spotted your move to ${moved}`} right={<Chevron />} onClick={() => nav('/me/lease')} /></Card>}
+    {st.data?.signedIn && <BiltThings />}
     <Card className="flat"><Row className="strong" title={days >= 365 ? 'One year in Greenpoint' : 'One month in Greenpoint'} sub={left > 0 ? `In ${left} ${left === 1 ? 'day' : 'days'} · see it so far` : 'Your card is ready'} right={<Chevron />} onClick={() => nav(days >= 365 ? '/me/year' : '/me/month')} /></Card>
     <Card className="flat"><Row className="strong" title="Lamplighter mode" sub={s.lamp.on ? 'You’re lighting the way' : `Opens at 3 lit spots · you have ${lit}`} right={<Small tone="glow" onClick={() => nav(s.lamp.on ? '/lamp' : '/lamp/join')}>Open</Small>} /></Card>
     <Card style={{ marginTop: 16 }}><Row title="My data" right={<Chevron />} onClick={() => nav('/me/data')} /><Row title="Notifications" right={<Chevron />} onClick={() => nav('/me/notifications')} /><Row title="Settings" right={<Chevron />} onClick={() => nav('/me/settings')} /></Card></Screen>
+}
+
+/** Your tables and this Rent Day's experiences, straight from Bilt. */
+function BiltThings() {
+  const nav = useNavigate(), r = useApi<{ tables: BiltTable[] }>('/bilt/reservations'), o = useApi<{ offers: RentDay[] }>('/bilt/rent-day')
+  const tables = r.data?.tables ?? [], offers = o.data?.offers ?? []
+  return <>
+    {tables.length > 0 && <><h3 className="sec">Your tables on Bilt</h3><Card>{tables.map((x) => <Row key={x.reservationId} title={x.placeId ? place(x.placeId)!.name : x.name} sub={`${x.date === dayOffset(0) ? 'Today' : shortDay(x.date)} · ${hhmm(x.time)}${x.party ? ` · ${x.party} ${x.party === 1 ? 'person' : 'people'}` : ''}`} right={x.placeId ? <Chevron /> : undefined} onClick={x.placeId ? () => nav(`/place/${x.placeId}`) : undefined} />)}</Card></>}
+    {offers.length > 0 && <><h3 className="sec">This Rent Day on Bilt</h3><Card>{offers.slice(0, 3).map((x) => <Row key={x.title} title={x.title} sub={[x.cost, x.about].filter(Boolean).join(' · ')} right={<Chevron />} onClick={x.url ? () => open(x.url!, '_blank', 'noopener') : undefined} />)}</Card></>}
+  </>
 }
 
 /** One poster for both the month and the year, always with the real time so far. */

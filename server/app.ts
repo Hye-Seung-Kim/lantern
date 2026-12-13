@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { PLACES, STUDIOS } from '../shared/data.ts'
 import * as bilt from './bilt.ts'
+import { listing, myTables, rentDay } from './bilt-places.ts'
 import * as checkout from './checkout.ts'
 import { match, readTags } from './match.ts'
 import { menuPrice, verified } from './menu.ts'
@@ -38,7 +39,7 @@ export function createApp({ biltLogin }: { biltLogin: boolean }) {
 
   // ---- Bilt account (MCP) ----
   app.get('/api/bilt/status', (c) => c.json({ available: biltLogin, signedIn: biltLogin && bilt.signedIn(), checkout: checkout.configured() }))
-  app.use('/api/bilt/*', async (c, next) => biltLogin ? next() : c.json({ error: 'Bilt sign-in runs on the local build.', code: 'unavailable' }, 503))
+  app.use('/api/bilt/*', async (c, next) => biltLogin || c.req.path.startsWith('/api/bilt/place/') ? next() : c.json({ error: 'Bilt sign-in runs on the local build.', code: 'unavailable' }, 503))
   app.get('/api/bilt/login', (c) => c.redirect(bilt.loginUrl()))
   app.post('/api/bilt/logout', async (c) => { await bilt.signOut(); return c.json({ ok: true }) })
   if (biltLogin) app.get('/callback', async (c) => {
@@ -48,6 +49,13 @@ export function createApp({ biltLogin }: { biltLogin: boolean }) {
     try { await bilt.finishLogin(code, state); return c.redirect(`${home}?bilt=connected`) } catch { return c.redirect(`${home}?bilt=failed`) }
   })
 
+  // Public listing, works on the hosted site from the saved copy.
+  app.get('/api/bilt/place/:id', async (c) => {
+    const v = await listing(c.req.param('id'), biltLogin && bilt.signedIn())
+    return v ? c.json(v) : c.json({ error: 'Not on Bilt.' }, 404)
+  })
+  app.get('/api/bilt/reservations', async (c) => c.json({ tables: await myTables() }))
+  app.get('/api/bilt/rent-day', async (c) => c.json({ offers: await rentDay() }))
   app.get('/api/bilt/summary', async (c) => {
     const ttl = 60_000
     const safe = (p: Promise<bilt.ToolResult<any>>) => p.catch((e) => { if (e.code === 'signed_out') throw e; return { success: false } as bilt.ToolResult<any> })

@@ -1,0 +1,120 @@
+{
+  "checkedAt": "2026-12-13T07:01:29.662Z",
+  "places": {
+    "retro-polish": {
+      "cuisine": "Polish",
+      "rating": 4.7,
+      "priceRange": "$$",
+      "about": "Retro Polish, Wine Bar",
+      "partner": true,
+      "perks": [
+        "3x Bilt points when you eat here"
+      ],
+      "url": "https://www.bilt.com/rewards/merchant/eac2c788-e52c-40da-a465-dc4f4b9700e9"
+    },
+    "le-gamin": {
+      "cuisine": "French",
+      "rating": 4.6,
+      "priceRange": "$$",
+      "about": "Le Gamin is serving a second generation of New Yorkers after 2 decades in NYC, and moving our locations to Brooklyn since 2004 along with many of our clients that have also crossed the East River. We continue to serve fine basic French comfort food made from seasonal and locally sourced ingredients before comfort food and \"farm to table\" became a trend.",
+      "partner": false,
+      "perks": [],
+      "url": "https://www.bilt.com/rewards/merchant/f864ed92-6a1e-48a4-9129-f3dcd58e49b9"
+    },
+    "soft-bar": {
+      "cuisine": "Cocktail Bar",
+      "rating": 4.2,
+      "priceRange": "$$",
+      "about": "Soft Bar is Brooklyn’s first functional non-alcoholic cocktail bar and all-day café, designed as a welcoming space to sip, connect, and recharge. By day, enjoy thoughtfully crafted coffee, coffee alternatives, and wellness-driven drinks; by night, experience elevated zero-proof cocktails and a lively social atmosphere without the buzz. Our menu highlights premium non-alcoholic spirits, functional ",
+      "partner": false,
+      "perks": [],
+      "url": "https://www.bilt.com/rewards/merchant/b3b4e323-91ef-4eb3-8167-132809c72891"
+    },
+    "le-fanfare": {
+      "cuisine": "Italian",
+      "rating": 4.5,
+      "priceRange": "$$",
+      "about": "Homemade pasta, live jazz",
+      "partner": true,
+      "perks": [
+        "3x Bilt points when you eat here"
+      ],
+      "url": "https://www.bilt.com/rewards/merchant/68053f00-937d-4171-be5f-1bc9d5624780"
+    },
+    "eavesdrop": {
+      "cuisine": "Cocktail Bar",
+      "rating": 4.7,
+      "priceRange": "$",
+      "about": "Eavesdrop serves craft cocktails, natural wine, local beer, and shared plates in a space designed for sound Our garden is open for the summer! Our garden is first come, first serve. For large party reservation requests for our garden please email garden@eavesdrop.nyc - We can accommodate parties of up to 20 depending on day and time. Obviously we can't control the weather though! If interested in ",
+      "partner": false,
+      "perks": [],
+      "url": "https://www.bilt.com/rewards/merchant/6d45bc16-dbb6-490c-b8cc-7ae48a928b85"
+    },
+    "radio-star": {
+      "cuisine": "European",
+      "rating": 4.7,
+      "priceRange": "$",
+      "about": "Radio Star is a restaurant, bar and cafe inspired by the radio era of the 1940s. A neighborhood spot you can rely on - open at 8am for non stop action until late (10pm/12am). Espresso, cocktails, revolving by the glass wine list, dinner, lunch & breakfast options all day long. Spinning tunes on Thursday - Saturday evenings.",
+      "partner": false,
+      "perks": [],
+      "url": "https://www.bilt.com/rewards/merchant/0d360b27-7c68-4ca9-b3e7-8707b5a553d5"
+    },
+    "chez-ma-tante": {
+      "cuisine": "European",
+      "rating": 4.7,
+      "priceRange": "$$",
+      "about": "Named after the storied Montreal hot dog shack, Chez Ma Tante serves food that can only be described as European. Inspired by unassuming eateries that dot the continent (pubs, cafes, bistros and trattorias) Canadian born Aidan O’Neal and native New Yorker Jake Leiber serve dishes like chips with garlicky aioli, pig’s head terrine with sauce ravigote, kohlrabi and apple salad, and grilled pork shou",
+      "partner": false,
+      "perks": [],
+      "url": "https://www.bilt.com/rewards/merchant/4e39b822-505c-4be9-aa59-8229ec6a56fa"
+    },
+    "madelines": {
+      "cuisine": "Cocktail Bar",
+      "rating": 4.8,
+      "priceRange": "$$",
+      "about": "Madeline's is a cocktail bar and event space located on Franklin St, in the heart of Greenpoint, serving up an eclectic drinks menu alongside elevated bar food classics. Come by yourself, with a friend, or with a group; we've got something for everyone.",
+      "partner": false,
+      "perks": [],
+      "url": "https://www.bilt.com/rewards/merchant/4843c29e-e89e-46ac-8fcd-38b1ec82228c"
+    },
+    "arthur": {
+      "cuisine": "Bistro",
+      "rating": 4.8,
+      "priceRange": "$",
+      "about": "Greenpoint's refined seasonal neighborhood restaurant",
+      "partner": false,
+      "perks": [],
+      "url": "https://www.bilt.com/rewards/merchant/8eda8bf4-4911-4f91-b2bb-177051537b91"
+    },
+    "chinta": {
+      "cuisine": "Thai",
+      "rating": 3.4,
+      "priceRange": "$$",
+      "about": "Creative Thai, vegan, gluten-free",
+      "partner": true,
+      "perks": [
+        "1x Bilt points when you eat here",
+        "Pay with Bilt points at the table"
+      ],
+      "url": "https://www.bilt.com/rewards/merchant/1eccba18-d7ce-4b1f-a43d-1aef7badb15e"
+    },
+    "oxomoco": {
+      "cuisine": "Mexican",
+      "rating": 4.8,
+      "priceRange": "$$",
+      "about": "Oxomoco is a Michelin Starred wood-fired Mexican restaurant from chef and restaurateur Justin Bazdarich (Speedy Romeo), housed in a foliage-filled, sun-drenched space in Greenpoint. The regionally agnostic cuisine sources influence from across the country (Yucatan, Baja, Oaxaca, Mexico City, etc.), proudly using organic, heirloom corn from Mexico to prepare house-made tortillas. An extensive mezca",
+      "partner": false,
+      "perks": [],
+      "url": "https://www.bilt.com/rewards/merchant/4d2a7278-f87c-468b-99f3-863048e87cfc"
+    },
+    "rule-of-thirds": {
+      "cuisine": "Japanese",
+      "rating": 4.7,
+      "priceRange": "$$",
+      "about": "A Japanese restaurant inspired by izakaya culture.",
+      "partner": false,
+      "perks": [],
+      "url": "https://www.bilt.com/rewards/merchant/2af0cadf-48e6-4e34-8efa-7583fd8cee09"
+    }
+  }
+}

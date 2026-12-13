@@ -26,6 +26,10 @@ export function useApi<T = any>(path: string | null) {
 export type PlaceInfo = { found: boolean; open?: boolean; hours?: string; price?: string; rating?: number; reviews?: number; busyNow?: string; quietHours?: string; stale?: boolean; checkedAt: number }
 export type Status = { available: boolean; signedIn: boolean; checkout: boolean }
 export type Summary = { tier: string | null; points: number | null; biltCash: number | null; lease: { neighborhood: string | null; city: string | null } | false | null; hasCard: boolean | null }
+export type BiltPlace = { placeId: string; cuisine: string | null; rating: number | null; priceRange: string | null; about: string | null; partner: boolean; perks: string[]; url: string | null; checkedAt: string; live: boolean }
+export type BiltTable = { reservationId: string; name: string; date: string; time: string; party: number | null; platform: string | null; cancelBy: string | null; placeId: string | null }
+export type RentDay = { title: string; where: string | null; about: string | null; cost: string | null; ends: string | null; url: string | null }
+export const hhmm = (t: string) => new Date(`2000-01-01T${t.slice(0, 5)}:00`).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
 export type MenuPrice = { placeId: string; item: string; cents: number; checkedAt: number; live: boolean; source: string | null; sig: string; note?: string }
 export type Table = { time: string; at: string; seating: string | null }
 export type Tables = { placeId: string; date: string; party: number; tables: Table[]; url: string; checkedAt: number; error?: string }

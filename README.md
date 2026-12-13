@@ -84,6 +84,8 @@ Bilt sign-in needs no key. It runs OAuth in the browser and keeps the token in `
 | Bilt sign-in, points, tier, lease, card | Yes | No. Bilt's MCP sign-in only returns to localhost. |
 | Tables, booking, classes | Yes | No, same reason |
 | Pay with Bilt Checkout (staging) | Yes | Yes |
+| Bilt listing on each place page | Yes, live | Yes, from the saved copy |
+| Your Bilt tables, Rent Day | Yes | No |
 | Hours from String | Yes | Yes |
 | Find a table and Watch (String + Resy) | Yes | Yes. About 7 to 8 s per Resy page, all 8 at once. |
 | Menu price check before paying (String + Claude) | Yes | Yes |
@@ -100,6 +102,9 @@ The Checkout page on staging is behind a password. Ask the Bilt team for it. Nev
 | Sign-in, points, tier, lease, card | Bilt MCP, your own account |
 | Tables and booking | Bilt MCP. Of the 12 places on Bilt, only Retro Polish books inside the app. The others open their own booking page. WORD isn't on Bilt. |
 | Classes | Bilt MCP (YO BK) |
+| Each place's Bilt listing: cuisine, rating, price, Bilt Dining partner and its points rate | Bilt MCP `get_restaurant_by_name`, matched on the merchant id. Live when signed in; the hosted site shows the copy in `shared/bilt-seen.json` with the date it was read. |
+| Your upcoming tables | Bilt MCP `get_latest_reservations`, shown in This week, on the place page and on Me, including ones booked in the Bilt app |
+| This Rent Day's experiences | Bilt MCP `get_rent_day_offers_info`, on Me |
 | Pay and log a visit | Bilt Checkout, staging. A visit counts only after the server reads the session as paid. The place rides in the order id, since Bilt doesn't return metadata. |
 | Hours, price, rating, how busy | String search, matched on street address |
 | Open tables on Resy (8 places) | String's browser renders each Resy page; `server/tables.ts` reads the time and seating lines |
@@ -136,6 +141,12 @@ Refresh the saved hours the morning of, so they match the day:
 npm run snapshot
 ```
 
+Then, signed in to Bilt locally, save each place's Bilt listing for the hosted site:
+
+```
+npm run bilt-snapshot
+```
+
 Then commit and deploy.
 
 ## Code
@@ -151,6 +162,7 @@ Then commit and deploy.
 | `server/where.ts` | Neighborhood from a point |
 | `server/web.ts` | String fetch and browser, capped per hour |
 | `server/tables.ts` | Resy tables through String |
+| `server/bilt-places.ts` | Bilt listings, your tables, Rent Day |
 | `server/menu.ts` | Menu price through String, signed for checkout |
 | `src/screens/tables.tsx` | Find a table, watches, and the watcher that runs on every screen |
 | `server/match.ts` | Claude tags and matching |
@@ -168,6 +180,7 @@ Then commit and deploy.
 5. **A merchant id that works in both MCP and Checkout.** Checkout is fixed to one merchant.
 6. **More places that book in the app.** Of the 12 we checked, one did.
 7. **MCP sign-in for hosted apps.** It only returns to localhost.
+8. **Offer text arrives with template bits left in** ("earn 3 bilt_pointsBilt Points"). We rewrite it to "3x Bilt points when you eat here". A plain points-rate field would help.
 
 ### String
 

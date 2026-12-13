@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { PLACES, VIBES, local, place, type Place } from '../../shared/data.ts'
 import MapView, { type Pin } from '../Map.tsx'
-import { HOME, api, ApiError, dayOffset, hoursLine, longDay, metres, seenAt, shortDay, useApi, usePlaceInfo, walk, type PlaceInfo, type Slot, type Status, type Summary } from '../lib/api.ts'
+import { HOME, api, ApiError, dayOffset, hhmm, hoursLine, longDay, metres, seenAt, shortDay, useApi, usePlaceInfo, walk, type BiltPlace, type BiltTable, type PlaceInfo, type Slot, type Status, type Summary } from '../lib/api.ts'
 import { NEED, count, explored, isRegular, mapPlaces, matchesOf, nextUp, set, uid, useStore, via, type Booking } from '../lib/store.ts'
 import { Avatar, Back, Btn, Card, Chevron, Chip, Ring, Row, Screen, Sheet, Small, TabBar, Title, Toggle, Usual } from '../ui.tsx'
 
@@ -27,8 +27,9 @@ function useBiltLive(pickId?: string, wantClass?: boolean) {
   const a = useApi<{ slots: Slot[] }>(on && pickId ? ask(today) : null)
   const b = useApi<{ slots: Slot[] }>(on && pickId && (a.error || a.data && !a.data.slots.length) ? ask(tomorrow) : null)
   const k = useApi<{ classes: Klass[] }>(on && wantClass ? `/bilt/classes?date=${tomorrow}` : null)
+  const r = useApi<{ tables: BiltTable[] }>(on ? '/bilt/reservations' : null)
   const t = a.data?.slots[0] ?? b.data?.slots[0]
-  return { status: st.data, me, klass: k.data?.classes.find((c) => c.spots !== 0), table: t && `${t.date === today ? 'Table tonight' : 'Table tomorrow'}`.replace('tonight', Number(t.raw.slice(0, 2)) < 17 ? 'today' : 'tonight') + ` ${t.time}` }
+  return { status: st.data, me, booked: r.data?.tables.find((x) => x.placeId), klass: k.data?.classes.find((c) => c.spots !== 0), table: t && `${t.date === today ? 'Table tonight' : 'Table tomorrow'}`.replace('tonight', Number(t.raw.slice(0, 2)) < 17 ? 'today' : 'tonight') + ` ${t.time}` }
 }
 
 export function Home() {
@@ -73,7 +74,8 @@ export function Home() {
             <button className="todo-row" onClick={() => nav(m0 ? `/locals/${m0.id}` : '/start/taste')}><i className="blue">First step</i><b>{m0 ? 'Say hi and get your first pick' : 'Tell Usual what you’re into'}</b></button>
             {live.klass && <button className="todo-row" onClick={() => nav('/classes')}><i>Live on Bilt</i><b className="one">{live.klass.title} · tomorrow {classTime(live.klass.start)}</b></button>}
           </> : <>
-            {next && <button className="todo-row" onClick={() => nav(`/place/${next.placeId}`)}><i>{next.date === dayOffset(0) ? 'Today' : shortDay(next.date)} · {next.time}</i><b>{place(next.placeId)?.name} · booked</b></button>}
+            {live.booked ? <button className="todo-row" onClick={() => nav(`/place/${live.booked!.placeId}`)}><i>{live.booked.date === dayOffset(0) ? 'Today' : shortDay(live.booked.date)} · {hhmm(live.booked.time)}</i><b>{place(live.booked.placeId!)?.short} · your table on Bilt</b></button>
+              : next && <button className="todo-row" onClick={() => nav(`/place/${next.placeId}`)}><i>{next.date === dayOffset(0) ? 'Today' : shortDay(next.date)} · {next.time}</i><b>{place(next.placeId)?.name} · booked</b></button>}
             {pick && <button className="todo-row" onClick={() => nav(`/place/${pick.id}`)}><i>{live.table ? `${live.table} · Bilt` : info?.open ? 'Open now' : info?.open === false ? 'For later' : 'Next up'}</i><b>{via(s, pick.id).name}’s pick · {walk(pick, from)} min walk</b></button>}
             {up && !(next && pick) && <button className="todo-row" onClick={() => nav(`/place/${up.id}`)}><i className="blue">{NEED - count(s, up.id) === 1 ? 'One more visit' : 'Two more visits'}</i><b>{up.short} · then you’re a regular</b></button>}
             <button className="todo-row" onClick={() => nav('/tables')}><i className="blue">String · Resy</i><b>Find a table tonight · 8 places at once</b></button>
@@ -142,9 +144,27 @@ export function PlacePage() {
     <Card className="pad"><b>{hoursLine(info)}{info?.price ? ` · ${info.price}` : ''}</b><p style={{ color: 'var(--mute)', marginTop: 6 }}>{p.kind} · {walk(p, from)} min walk</p>
       {info?.found && (info.busyNow || info.rating) && <p style={{ color: 'var(--mute)' }}>{[info.busyNow, info.rating && `${info.rating} from ${info.reviews?.toLocaleString('en-US')} reviews`].filter(Boolean).join(' · ')}</p>}
       <p className="note" style={{ fontSize: 12, fontWeight: 600, marginTop: 10 }}>{info?.found ? seenAt(info) : info ? 'String didn’t find the hours' : 'Asking String'}</p></Card>
+    {p.biltId && <BiltCard p={p} />}
     {!shut && p.biltId && <Card className="flat"><Row className="strong" title="Here now?" sub="Pay with Bilt to log the visit" right={<Small onClick={() => nav(`/pay/${p.id}`)}>Pay</Small>} /></Card>}
     {book && <BookSheet p={p} close={() => setBook(false)} />}
   </Screen>
+}
+
+/** The place as Bilt lists it, and your table here if Bilt has one. */
+function BiltCard({ p }: { p: Place }) {
+  const b = useApi<BiltPlace>(`/bilt/place/${p.id}`), st = useApi<Status>('/bilt/status')
+  const r = useApi<{ tables: BiltTable[] }>(st.data?.signedIn ? '/bilt/reservations' : null), mine = r.data?.tables.filter((x) => x.placeId === p.id) ?? []
+  const d = b.data
+  return <>
+    {mine.map((x) => <Card key={x.reservationId} className="flat"><Row className="strong" title={`Your table · ${x.date === dayOffset(0) ? 'today' : shortDay(x.date)} ${hhmm(x.time)}`} sub={`${x.party ?? ''}${x.party ? (x.party === 1 ? ' person' : ' people') + ' · ' : ''}booked on Bilt${x.platform === 'open_table' ? ' via OpenTable' : ''}`} /></Card>)}
+    {d && <Card className="pad bilt-card">
+      <div className="table-head"><b>On Bilt</b>{d.partner && <span className="open">Bilt Dining</span>}</div>
+      <p style={{ color: 'var(--mute)', marginTop: 4 }}>{[d.cuisine, d.rating && `★ ${d.rating.toFixed(1)}`, d.priceRange].filter(Boolean).join(' · ')}</p>
+      {d.perks.map((x) => <p key={x} className="perk">{x}</p>)}
+      {d.about && <p className="note" style={{ margin: '8px 0 0' }}>{d.about}</p>}
+      <p className="note" style={{ fontSize: 12, fontWeight: 600, margin: '10px 0 0' }}>{d.live ? 'Live from Bilt' : `From Bilt, ${new Date(d.checkedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`}{d.url && <> · <a href={d.url} target="_blank" rel="noopener">Open on Bilt</a></>}</p>
+    </Card>}
+  </>
 }
 
 function BookSheet({ p, close }: { p: Place; close: () => void }) {
