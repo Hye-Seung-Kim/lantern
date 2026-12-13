@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { PLACES, place } from '../../shared/data.ts'
 import { send } from '../lib/chat.ts'
-import { api, clockAt, dayOffset, hoursLine, money, seenAt, useApi, usePlaceInfo, walk, when, type MenuPrice, type Status } from '../lib/api.ts'
+import { api, clockAt, dayOffset, hoursLine, money, seenAt, useApi, usePlaceInfo, walk, when, type BiltPlace, type MenuPrice, type Status } from '../lib/api.ts'
 import { NEED, addVisit, count, explored, get, isRegular, litPlaces, mapPlaces, sameDay, set, uid, useStore, via, visitedPlaces } from '../lib/store.ts'
 import { Badge, Btn, Card, Chevron, Row, Screen, Sheet, Small, Title, Usual } from '../ui.tsx'
 import { NotFound, useHere } from './map.tsx'
@@ -48,12 +48,13 @@ export function Visits() {
 
 export function Regular() {
   const { id = '' } = useParams(), nav = useNavigate(), s = useStore(), p = place(id)
+  const bp = useApi<BiltPlace>(p?.biltId ? `/bilt/place/${id}` : null), bonus = bp.data?.perks.find((x) => /points/i.test(x))
   if (!p || !isRegular(s, id)) return <NotFound />
   const who = via(s, id), tell = () => { if (s.agreed || s.chats[who.id]?.length) { send(who.id, `I’m a regular at ${p.name} now!`); nav(`/hellos/${who.id}`) } else nav(`/locals/${who.id}`) }
   return <Screen className="moment" foot={<><Btn onClick={tell}>Tell {who.name}</Btn><Btn kind="text" onClick={() => nav(`/spots/${id}`)}>See my spot</Btn></>}>
     <div className="rings">{[190, 260, 330, 400].map((d, i) => <i key={d} style={{ width: d, height: d, animationDelay: `${i * 90}ms`, opacity: 1 - i * 0.2 }} />)}<Usual mood="happy" size={190} /></div>
     <div className="center"><h1 className="now">You’re a regular here now.</h1><p style={{ color: 'var(--mute)', marginTop: 8, fontWeight: 500 }}>{p.name} · a regular spot, thanks to {who.name}</p></div>
-    {p.usual && <button className="card perk" style={{ width: '100%', marginTop: 20 }} onClick={() => nav(`/pay/${id}`)}><span className="ten">10<small>%</small></span><span><b style={{ fontSize: 17 }}>Your usual, 10% off</b><p className="note" style={{ margin: '4px 0 8px' }}>{p.usual.item} · paid with Bilt</p><Badge>Demo perk</Badge></span></button>}
+    {p.usual && <button className="card perk" style={{ width: '100%', marginTop: 20 }} onClick={() => nav(`/pay/${id}`)}><span className="ten">10<small>%</small></span><span><b style={{ fontSize: 17 }}>Your usual, 10% off</b><p className="note" style={{ margin: '4px 0 8px' }}>{p.usual.item} · paid with Bilt</p><Badge>{bonus ? bonus.replace(' when you eat here', ' here') : 'Demo perk'}</Badge></span></button>}
   </Screen>
 }
 
