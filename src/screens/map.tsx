@@ -29,12 +29,12 @@ function useBiltLive(pickId?: string, wantClass?: boolean) {
   const k = useApi<{ classes: Klass[] }>(on && wantClass ? `/bilt/classes?date=${tomorrow}` : null)
   const r = useApi<{ tables: BiltTable[] }>(on ? '/bilt/reservations' : null)
   const t = a.data?.slots[0] ?? b.data?.slots[0]
-  return { status: st.data, me, booked: r.data?.tables.find((x) => x.placeId), klass: k.data?.classes.find((c) => c.spots !== 0), table: t && `${t.date === today ? 'Table tonight' : 'Table tomorrow'}`.replace('tonight', Number(t.raw.slice(0, 2)) < 17 ? 'today' : 'tonight') + ` ${t.time}` }
+  return { status: st.data, me, booked: r.data?.tables.find((x) => x.placeId), tablesKnown: !!st.data && (!on || !!r.data || !!r.error), klass: k.data?.classes.find((c) => c.spots !== 0), table: t && `${t.date === today ? 'Table tonight' : 'Table tomorrow'}`.replace('tonight', Number(t.raw.slice(0, 2)) < 17 ? 'today' : 'tonight') + ` ${t.time}` }
 }
 
 export function Home() {
   const nav = useNavigate(), s = useStore(), [q] = useSearchParams(), { from, me } = useHere()
-  const [bubble, setBubble] = useState(false), [low, setLow] = useState(innerHeight < 740), [toast] = useState(q.get('visited'))
+  const [tapped, setBubble] = useState<boolean | null>(null), [low, setLow] = useState(innerHeight < 740), [toast] = useState(q.get('visited'))
   const places = mapPlaces(s), dark = !places.length
   const fogStreet = matchesOf(s).map((m) => m.l).find((l) => l.street && l.hood === 'Greenpoint' && !s.chats[l.id]?.length)
   const foggy = fogStreet && PLACES.filter((p) => p.street === fogStreet.street)
@@ -53,6 +53,8 @@ export function Home() {
   const live = useBiltLive(dark ? undefined : pick?.biltId && pick.id, dark || s.cats.includes('Fitness'))
   const next = [...s.bookings].filter((b) => b.date >= dayOffset(0)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).find((b) => !s.visits.some((v) => v.placeId === b.placeId && new Date(v.at).toDateString() === new Date(`${b.date}T12:00`).toDateString()))
   const t = place(toast ?? undefined), pct = explored(s)
+  // Nothing booked: Usual points at the foggy street on its own, so there's always a next step.
+  const bubble = tapped ?? (!dark && !!fogStreet && live.tablesKnown && !live.booked && !next)
   useEffect(() => { if (toast) history.replaceState(history.state, '', '/map') }, [])
   return <Screen glow="none">
     <MapPortal><MapView pins={pins} onPin={(id) => nav(`/place/${id}`)} zoom={14.4} pad={{ top: innerHeight < 740 ? 215 : 270, bottom: low ? 150 : 385, left: 60, right: 60 }} attr={low ? 120 : 345} />
