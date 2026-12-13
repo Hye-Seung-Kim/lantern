@@ -4,11 +4,13 @@ Find your usual in a new city. Lantern matches someone who just moved to Greenpo
 
 Built for the Bilt track at EEG/HACK AT BILT.
 
+Live: https://lantern-greenpoint.netlify.app
+
 ## Run it
 
 ```
 npm install
-cp .env.example .env      # add the Bilt Checkout staging secret
+cp .env.example .env      # fill in the keys below
 npm run dev               # http://localhost:45454
 ```
 
@@ -16,20 +18,84 @@ Use `localhost:45454` exactly. Bilt only accepts that address after sign-in. `np
 
 `/screens` lists every screen. "See it three weeks in" on the first screen loads sample history.
 
-## What is live and what is sample
+### Keys
+
+All keys stay on the server. None of them is in the page, the repo or the Netlify bundle.
+
+| Name | Needed for | Without it |
+|---|---|---|
+| `BILT_CLIENT_ID`, `BILT_CLIENT_SECRET` | Bilt Checkout, staging. From the Bilt track guide. | Pay buttons are off |
+| `STRING_API_KEY` | Live hours, rating, how busy | Works keyless, but the keyless allowance runs out within a day |
+| `ANTHROPIC_API_KEY` | Claude reads the free text and writes match reasons | A tag score picks the locals |
+
+Bilt sign-in needs no key. It runs OAuth in the browser and keeps the token in `.data/`.
+
+## Local and live
+
+| | `localhost:45454` | Netlify |
+|---|---|---|
+| Bilt sign-in, points, tier, lease, card | Yes | No. Bilt's MCP sign-in only returns to localhost. |
+| Tables, booking, classes | Yes | No, same reason |
+| Pay with Bilt Checkout (staging) | Yes | Yes |
+| Hours from String | Yes | Yes |
+| Claude matching | Yes | Yes |
+| Your neighborhood from location | Yes | Yes |
+
+The Checkout page on staging is behind a password. Ask the Bilt team for it. Never write it down in the repo. Test card: 4111 1111 1111 1111, 03/30, 737.
+
+## What is real and what is sample
 
 | Part | Source |
 |---|---|
+| The 13 Greenpoint places | Real shops, addresses and map points, in `shared/data.ts`. Bilt merchant ids come from Bilt search. |
 | Sign-in, points, tier, lease, card | Bilt MCP, your own account |
-| Tables and booking | Bilt MCP. Retro Polish books inside the app. The other places open their own booking page. |
-| Classes | Bilt MCP |
-| Pay and log a visit | Bilt Checkout, staging. A visit counts only after the server reads the session as paid. |
-| Hours, price, rating, how busy | String search, matched on street address. If String doesn't answer, the last result shows with its time. |
+| Tables and booking | Bilt MCP. Of the 12 places on Bilt, only Retro Polish books inside the app. The others open their own booking page. WORD isn't on Bilt. |
+| Classes | Bilt MCP (YO BK) |
+| Pay and log a visit | Bilt Checkout, staging. A visit counts only after the server reads the session as paid. The place rides in the order id, since Bilt doesn't return metadata. |
+| Hours, price, rating, how busy | String search, matched on street address |
+| Your neighborhood | OpenStreetMap (Nominatim), from your location rounded to about 100 m. Asked by our server, one call a second, cached. |
 | Map | MapLibre and OpenFreeMap |
-| Taste tags and matching | Claude if `ANTHROPIC_API_KEY` is set, otherwise simple rules. It picks people, never places. |
-| Locals, their chat, requests, regulars' table, prices, 10% perk | Sample |
+| Taste tags and matching | Claude (`claude-opus-5-5`) or simple rules. It picks people, never places. |
+| Locals, their chat, requests, regulars' table, prices, 10% perk | Sample, in `shared/data.ts`. Not real Bilt members. |
 
-Visits, chats and settings stay in the browser. Bilt tokens stay on the server in `.data/`, readable only by you, and are never committed.
+Outside Greenpoint there are no places or locals yet. A user there sees "No locals here yet".
+
+## Where data lives
+
+| Data | Where | Shared between users |
+|---|---|---|
+| Your visits, chats, settings, taste | The browser, `localStorage` key `lantern:v1` | No. Each browser has its own. |
+| Bilt tokens | `.data/bilt-tokens.json` on the local server, mode 0600 | No |
+| String answers | Kept 1 hour in memory and in `.data/string.json` (local only) | — |
+| Saved hours, used when String doesn't answer | `shared/string-seen.json`, shown with the time they were checked | — |
+| Claude answers | Memory on the server. Same question, same answer. At most 120 calls an hour per server. | — |
+
+`.env` and `.data/` are in `.gitignore`. There is no database. Real people talking to each other would need one, plus sign-in and reporting. That is the next step, not this build.
+
+### Before a demo
+
+Refresh the saved hours the morning of, so they match the day:
+
+```
+npm run snapshot
+```
+
+Then commit and deploy.
+
+## Code
+
+| Path | What |
+|---|---|
+| `src/screens/` | Screens: start (onboarding), map, spots, locals, hellos (chat), me |
+| `src/lib/` | API calls, local state, chat |
+| `server/app.ts` | All routes, shared by the local server and Netlify |
+| `server/bilt.ts` | Bilt MCP sign-in and tools |
+| `server/checkout.ts` | Bilt Checkout sessions |
+| `server/string.ts` | String search and parsing |
+| `server/where.ts` | Neighborhood from a point |
+| `server/match.ts` | Claude tags and matching |
+| `shared/data.ts` | Places and sample locals |
+| `scripts/snapshot.ts` | Refresh saved hours |
 
 ## What we need from Bilt
 
@@ -38,16 +104,14 @@ Visits, chats and settings stay in the browser. Bilt tokens stay on the server i
 3. **Visit count per shop.** We found no tool that says how often a member went to one place, so Lantern counts its own.
 4. **An event when a member pays at a partner.** Today the app has to ask.
 5. **A merchant id that works in both MCP and Checkout.** Checkout is fixed to one merchant.
-6. **More places that book in the app.** Of the 8 we checked, one did.
+6. **More places that book in the app.** Of the 12 we checked, one did.
 7. **MCP sign-in for hosted apps.** It only returns to localhost.
 
 ## Netlify
 
-Live: https://lantern-greenpoint.netlify.app
+`netlify.toml` and `netlify/functions/api.ts` serve the same app without Bilt sign-in. Set `BILT_CLIENT_ID`, `BILT_CLIENT_SECRET`, `STRING_API_KEY` and `ANTHROPIC_API_KEY` in the site's environment variables.
 
 Deploy with `netlify build && netlify deploy --prod --no-build`. The "Powered by Netlify" badge is turned off in the site settings, because it covered the bottom buttons on phones.
-
-`netlify.toml` and `netlify/functions/api.ts` serve the same app without Bilt sign-in. Set `BILT_CLIENT_ID` and `BILT_CLIENT_SECRET` there for Checkout.
 
 ## Check
 

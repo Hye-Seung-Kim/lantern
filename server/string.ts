@@ -48,7 +48,7 @@ function lastSeen(id: string): PlaceInfo {
 
 let queue: Promise<unknown> = Promise.resolve()
 let pausedUntil = 0
-async function search(query: string) {
+export async function search(query: string) {
   const key = process.env.STRING_API_KEY
   const r = await fetch('https://request.usestring.ai/v1/search', {
     method: 'POST', headers: { 'content-type': 'application/json', ...(key ? { authorization: `Bearer ${key}` } : {}) }, body: JSON.stringify({ query }), signal: AbortSignal.timeout(20_000),
