@@ -26,6 +26,32 @@ The idea in one picture: a new neighborhood starts in fog, and each place you be
 - **Accessible.** Visible focus rings, labeled icon buttons and tabs, sheets that close with Escape, and less motion for people who ask for it (`prefers-reduced-motion`).
 - **Designed in Figma first,** then built screen by screen. `/screens` lists them all.
 
+## The String agent
+
+Two things in Lantern are an agent using the web for you, through String.
+
+**Find a table** (`/tables`, or "Find a table tonight" on the map)
+
+1. You pick a day, a time window and how many people.
+2. The page asks our server for each of the 8 places on Resy at once.
+3. For each one, the server asks String to open the place's Resy page in a real browser and wait for it to draw (`server/web.ts`). Resy builds the page in the browser, so a plain fetch sees nothing.
+4. `server/tables.ts` reads every time and seating line ("7:30 PM", "Dining Room") from the page String returns.
+5. The page shows the times in your window. Tapping one opens that day on Resy. You finish booking there.
+
+All 8 come back in about 10 s. Bilt can show these times but can't book Resy inside an app, and the hosted site can't sign in to Bilt at all, so this is how Lantern reaches those tables.
+
+**Watch**
+
+A place with nothing in your window has a Watch button. While Lantern is open, `Watcher` (`src/screens/tables.tsx`) asks again every 3 minutes. When a time in your window shows up, a banner says it just opened and, if you allowed it, the browser sends a notification. `/tables/watching` lists each watch, how many times it was checked and when.
+
+**The menu price, checked before you pay**
+
+1. The pay screen asks `/api/price/:id`.
+2. The server has String fetch the shop's own menu (its site, Toast or a PDF; with the browser when the page needs it).
+3. It cuts out the text around the item and asks Claude for that item's price.
+4. A new price is used only if it is between half and double the one we checked by hand. The server signs it with the time.
+5. Checkout charges a menu price only if the signature is good and under 2 hours old. Otherwise it charges our list price. The page can't change what Bilt charges.
+
 ## Run it
 
 ```
@@ -45,8 +71,9 @@ All keys stay on the server. None of them is in the page, the repo or the Netlif
 | Name | Needed for | Without it |
 |---|---|---|
 | `BILT_CLIENT_ID`, `BILT_CLIENT_SECRET` | Bilt Checkout, staging. From the Bilt track guide. | Pay buttons are off |
-| `STRING_API_KEY` | Live hours, rating, how busy | Works keyless, but the keyless allowance runs out within a day |
-| `ANTHROPIC_API_KEY` | Claude reads the free text and writes match reasons | A tag score picks the locals |
+| `STRING_API_KEY` | Live hours, Find a table, Watch, menu price check | Works keyless, but the keyless allowance runs out within a day |
+| `ANTHROPIC_API_KEY` | Claude reads the free text, writes match reasons, and reads the price off a menu | A tag score picks the locals, and the pay screen uses our list price |
+| `PRICE_KEY` (optional) | Signs menu prices for checkout | The Bilt secret signs them |
 
 Bilt sign-in needs no key. It runs OAuth in the browser and keeps the token in `.data/`.
 
@@ -58,6 +85,8 @@ Bilt sign-in needs no key. It runs OAuth in the browser and keeps the token in `
 | Tables, booking, classes | Yes | No, same reason |
 | Pay with Bilt Checkout (staging) | Yes | Yes |
 | Hours from String | Yes | Yes |
+| Find a table and Watch (String + Resy) | Yes | Yes. About 7 to 8 s per Resy page, all 8 at once. |
+| Menu price check before paying (String + Claude) | Yes | Yes |
 | Claude matching | Yes | Yes |
 | Your neighborhood from location | Yes | Yes |
 
@@ -92,6 +121,10 @@ Outside Greenpoint there are no places or locals yet. A user there sees "No loca
 | String answers | Kept 1 hour in memory and in `.data/string.json` (local only) | — |
 | Saved hours, used when String doesn't answer | `shared/string-seen.json`, shown with the time they were checked | — |
 | Claude answers | Memory on the server. Same question, same answer. At most 120 calls an hour per server. | — |
+| Your table watches | The browser, inside `lantern:v1` (`watches`). Checked only while Lantern is open. | No |
+| Resy tables | Memory on the server for 3 minutes per place, date and party | — |
+| Menu prices | Memory on the server for 6 hours (10 minutes after a failed read). Signed with `PRICE_KEY`, or the Bilt secret if that isn't set. | — |
+| String calls | At most 300 an hour per server (`server/web.ts`), since every call spends String credit | — |
 
 `.env` and `.data/` are in `.gitignore`. There is no database. Real people talking to each other would need one, plus sign-in and reporting. That is the next step, not this build.
 
@@ -140,6 +173,8 @@ Then commit and deploy.
 
 1. **Search can return a different shop with a similar name.** We keep a result only when its street address matches ours.
 2. **The keyless allowance ran out within a day of building.** A key fixed it. A note on the limit up front would save a surprise during a demo.
+3. **A rendered page takes 6 to 8 s.** That fits, just barely, inside a hosted function's time limit. A faster render mode, or a way to wait for one element instead of the whole network, would help.
+4. **Markdown with actions comes back as a JSON envelope, without actions as plain text.** One shape would be simpler.
 
 ## Netlify
 
