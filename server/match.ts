@@ -6,8 +6,18 @@ import { matchLocals, tagsFrom, type Taste } from '../shared/match.ts'
 const client = process.env.ANTHROPIC_API_KEY ? new Anthropic({ timeout: 20_000, maxRetries: 1 }) : null
 const obj = (properties: Record<string, unknown>) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false })
 
+// The site is public, so every call costs money: same question, same answer, and a cap per server per hour.
+const seen = new Map<string, unknown>()
+let used = 0, hour = 0
+const CAP = 120
+
 async function ask<T>(system: string, content: string, schema: Record<string, unknown>): Promise<T | null> {
   if (!client) return null
+  const key = system.slice(0, 40) + content
+  if (seen.has(key)) return seen.get(key) as T
+  const h = Math.floor(Date.now() / 3_600_000)
+  if (h !== hour) { hour = h; used = 0 }
+  if (++used > CAP) return null
   try {
     const r = await client.beta.messages.create({
       model: 'claude-opus-5-5', max_tokens: 4000, system, messages: [{ role: 'user', content }],
@@ -16,7 +26,11 @@ async function ask<T>(system: string, content: string, schema: Record<string, un
     })
     if (r.stop_reason !== 'end_turn') return null
     const text = r.content.find((b) => b.type === 'text')
-    return text ? JSON.parse(text.text) as T : null
+    if (!text) return null
+    const v = JSON.parse(text.text) as T
+    if (seen.size > 500) seen.clear()
+    seen.set(key, v)
+    return v
   } catch (e) {
     console.error('claude', e instanceof Anthropic.APIError ? e.status : 'error')
     return null
