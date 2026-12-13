@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { PLACES, place } from '../../shared/data.ts'
 import { send } from '../lib/chat.ts'
-import { api, dayOffset, hoursLine, money, seenAt, useApi, usePlaceInfo, walk, when, type Status } from '../lib/api.ts'
+import { api, clockAt, dayOffset, hoursLine, money, seenAt, useApi, usePlaceInfo, walk, when, type MenuPrice, type Status } from '../lib/api.ts'
 import { NEED, addVisit, count, explored, get, isRegular, litPlaces, mapPlaces, sameDay, set, uid, useStore, via, visitedPlaces } from '../lib/store.ts'
 import { Badge, Btn, Card, Chevron, Row, Screen, Sheet, Small, Title, Usual } from '../ui.tsx'
 import { NotFound, useHere } from './map.tsx'
@@ -95,11 +95,13 @@ export function Closed() {
 
 export function Pay() {
   const { id = '' } = useParams(), nav = useNavigate(), s = useStore(), p = place(id), [busy, setBusy] = useState(false), [err, setErr] = useState(''), st = useApi<Status>('/bilt/status')
+  const mp = useApi<MenuPrice>(p?.usual?.from ? `/price/${id}` : null), read = mp.data?.live ? mp.data : null
   if (!p?.usual) return <NotFound />
-  const perk = isRegular(s, id), cents = perk ? Math.round(p.usual.cents * 0.9) : p.usual.cents, today = s.visits.some((v) => v.placeId === id && sameDay(v.at))
-  const go = async () => { setBusy(true); setErr(''); try { const r = await api<{ url: string }>('/checkout', { placeId: id, perk }); location.href = r.url } catch (e) { setErr((e as Error).message); setBusy(false) } }
+  const base = read?.cents ?? p.usual.cents, perk = isRegular(s, id), cents = perk ? Math.round(base * 0.9) : base, today = s.visits.some((v) => v.placeId === id && sameDay(v.at))
+  const go = async () => { setBusy(true); setErr(''); try { const r = await api<{ url: string }>('/checkout', { placeId: id, perk, price: read ?? undefined }); location.href = r.url } catch (e) { setErr((e as Error).message); setBusy(false) } }
   return <Screen back title={`Pay at ${p.short}`} foot={<><Btn disabled={busy || st.data?.checkout === false} onClick={go}>{busy ? 'Opening Bilt Checkout' : `Pay ${money(cents)}`}</Btn>{!today && <Btn kind="text" onClick={() => nav(visit(id, 'manual'))}>I paid another way</Btn>}</>}>
-    <div className="pay"><Badge tone="white">{p.usual.from ? 'Menu price' : 'Demo price'}</Badge><span>{perk ? 'Your usual' : 'At the counter'}</span><h2>{p.usual.item}</h2><b className="num">{money(cents)}</b><small>{perk ? `${money(p.usual.cents)} · 10% regulars perk` : 'Pay here and the visit logs itself'}</small></div>
+    <div className="pay"><Badge tone="white">{p.usual.from ? 'Menu price' : 'Demo price'}</Badge><span>{perk ? 'Your usual' : 'At the counter'}</span><h2>{p.usual.item}</h2><b className="num">{money(cents)}</b><small>{perk ? `${money(base)} · 10% regulars perk` : 'Pay here and the visit logs itself'}</small></div>
+    {p.usual.from && <p className="note" style={{ marginTop: 0, marginBottom: 12 }} aria-live="polite">{mp.loading ? 'String is reading the menu now' : read ? `Checked on ${p.short}’s menu at ${clockAt(read.checkedAt)} via String` : `From ${p.short}’s menu (${p.usual.from})`}</p>}
     <Card><Row title="Bilt Checkout" sub="You’ll enter a card on Bilt’s page" /><Row title={today ? 'Already visited today' : 'Counts as a visit'} sub={today ? 'One visit a day counts' : `Visit ${count(s, id) + 1} at ${p.short}`} /></Card>
     <p className="note">This is Bilt’s test checkout. No real money moves and no points are added.</p>
     {st.data?.checkout === false && <p className="err">Checkout isn’t set up on this server.</p>}{err && <p className="err" role="alert">{err}</p>}</Screen>

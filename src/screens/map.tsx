@@ -76,6 +76,7 @@ export function Home() {
             {next && <button className="todo-row" onClick={() => nav(`/place/${next.placeId}`)}><i>{next.date === dayOffset(0) ? 'Today' : shortDay(next.date)} · {next.time}</i><b>{place(next.placeId)?.name} · booked</b></button>}
             {pick && <button className="todo-row" onClick={() => nav(`/place/${pick.id}`)}><i>{live.table ? `${live.table} · Bilt` : info?.open ? 'Open now' : info?.open === false ? 'For later' : 'Next up'}</i><b>{via(s, pick.id).name}’s pick · {walk(pick, from)} min walk</b></button>}
             {up && !(next && pick) && <button className="todo-row" onClick={() => nav(`/place/${up.id}`)}><i className="blue">{NEED - count(s, up.id) === 1 ? 'One more visit' : 'Two more visits'}</i><b>{up.short} · then you’re a regular</b></button>}
+            <button className="todo-row" onClick={() => nav('/tables')}><i className="blue">String · Resy</i><b>Find a table tonight · 8 places at once</b></button>
           </>}</>}
       </section></MapPortal>
     <footer className="foot" style={{ position: 'absolute', inset: 'auto 0 0' }}><TabBar /></footer>
@@ -171,7 +172,8 @@ function BookSheet({ p, close }: { p: Place; close: () => void }) {
       <h2>Book {p.name}</h2><p className="sub">Live tables from Bilt Dining</p>
       {!st.loading && !on ? <>
         <Card className="pad" style={{ marginTop: 18 }}><b>{st.data?.available === false ? 'Live tables run on the local build' : 'Sign in to see live tables'}</b><p className="note" style={{ marginTop: 4 }}>Times come from your own Bilt account.</p></Card>
-        {st.data?.available !== false && <Btn onClick={() => nav('/start/connect')}>Connect Bilt</Btn>}</>
+        {st.data?.available !== false && <Btn onClick={() => nav('/start/connect')}>Connect Bilt</Btn>}
+        {p.resy && <Btn kind={st.data?.available === false ? 'primary' : 'second'} onClick={() => nav(`/tables?only=${p.id}`)}>See open tables on Resy</Btn>}</>
       : <>
         <h3>{longDay(date)}</h3>
         <div className="chips scroll" style={{ paddingBottom: 8 }}>{[0, 1, 2, 3, 4, 5, 6].map((d) => <Chip key={d} on={d === day} onClick={() => setDay(d)}>{d === 0 ? 'Today' : shortDay(dayOffset(d)).split(',')[0]}</Chip>)}</div>

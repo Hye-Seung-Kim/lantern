@@ -3,6 +3,9 @@ import { LOCALS, PLACES, local, type Place } from '../../shared/data.ts'
 
 export type Visit = { id: string; placeId: string; at: number; via: 'bilt' | 'manual' }
 export type Booking = { id: string; placeId: string; date: string; time: string; party: number; status: 'confirmed' | 'self'; confirmation?: string | null; reservationId?: string | null; tell: boolean }
+/** A table we keep checking on Resy through String until one opens. */
+export type Watch = { id: string; placeId: string; date: string; party: number; win: Win; status: 'watching' | 'found' | 'ended'; checks: number; last?: number; found?: string; url: string; at: number }
+export type Win = 'any' | 'early' | 'dinner' | 'late'
 export type Msg = { id: string; me?: boolean; text?: string; placeId?: string; at: number }
 export type State = {
   v: 1; onboarded: boolean; sample: boolean; name: string; joinedAt: number
@@ -11,14 +14,14 @@ export type State = {
   saved: string[]; visits: Visit[]; bookings: Booking[]; feedback: Record<string, string>; nudges: 'once' | 'twice' | 'off'
   data: { lease: boolean; card: boolean; taste: boolean }; publicOnly: boolean
   lamp: { on: boolean; shares: string[]; taste: string; pace: number; breakOn: boolean; accepted: string[]; passed: string[]; swap: boolean }
-  joined: string[]
+  joined: string[]; watches: Watch[]
 }
 const KEY = 'lantern:v1'
 const fresh = (): State => ({
   v: 1, onboarded: false, sample: false, name: '', joinedAt: Date.now(), hoodFrom: null, location: false, cats: [], vibes: [], note: '', tags: [],
   matches: [], agreed: false, chats: {}, unread: [], muted: [], blocked: [], saved: [], visits: [], bookings: [], feedback: {}, nudges: 'off',
   data: { lease: true, card: true, taste: true }, publicOnly: true,
-  lamp: { on: false, shares: [], taste: '', pace: 3, breakOn: false, accepted: [], passed: [], swap: false }, joined: [],
+  lamp: { on: false, shares: [], taste: '', pace: 3, breakOn: false, accepted: [], passed: [], swap: false }, joined: [], watches: [],
 })
 let state: State = (() => {
   try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null'); return s?.v === 1 ? { ...fresh(), ...s } : fresh() } catch { return fresh() }

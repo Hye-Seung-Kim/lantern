@@ -9,7 +9,7 @@ Built at EEG/HACK AT BILT, December 2026. Entered for the Bilt and String tracks
 | Tech | What Lantern does with it |
 |---|---|
 | **Bilt** | Sign-in, points, tier and lease (MCP). Real tables and classes, booked in the app where the place allows it. Pay at a place with Bilt Checkout, and the paid session counts as a visit. |
-| **String** | Live web data for every place: hours, open now, price, rating, how busy it is right now. String also read each shop's own menu to set what you pay. The "Open now" and "Under $$" filters, the "Until 11 pm" on a plan, and the screen that notices when a shop has closed for good all come from String. |
+| **String** | An agent with many browsers at once. **Find a table** opens all 8 places' Resy pages in parallel through String's browser (about 8 to 12 s for all of them) and shows the open times in your window. Places with nothing open can be **watched**: while Lantern is open it checks again every 3 minutes and pings you when a table opens. Bilt sees these times but can't book Resy in an app, and the hosted site can't sign in to Bilt at all, so this is how Lantern reaches those tables. **The pay screen re-reads the shop's own menu** (sites, Toast, PDFs) to confirm today's price before you pay. Plus live hours, open now, price, rating and how busy it is. The "Open now" and "Under $$" filters, the "Until 11 pm" on a plan, and the screen that notices when a shop has closed for good all come from String. |
 | **Claude** | Turns what a newcomer writes into taste tags and picks the 3 locals closest to them, with a short reason. It picks people, never places. |
 | **OpenStreetMap** | Your neighborhood from your location (Nominatim) and the map tiles (OpenFreeMap, drawn with MapLibre). |
 
@@ -73,6 +73,8 @@ The Checkout page on staging is behind a password. Ask the Bilt team for it. Nev
 | Classes | Bilt MCP (YO BK) |
 | Pay and log a visit | Bilt Checkout, staging. A visit counts only after the server reads the session as paid. The place rides in the order id, since Bilt doesn't return metadata. |
 | Hours, price, rating, how busy | String search, matched on street address |
+| Open tables on Resy (8 places) | String's browser renders each Resy page; `server/tables.ts` reads the time and seating lines |
+| Today's menu price | String fetches the shop's menu page; Claude reads the price next to the item. A new price is used only within half to double the one we checked by hand, and the server signs it so the page can't change what Bilt charges. |
 | Your neighborhood | OpenStreetMap (Nominatim), from your location rounded to about 100 m. Asked by our server, one call a second, cached. |
 | Map | MapLibre and OpenFreeMap |
 | Taste tags and matching | Claude (`claude-opus-5-5`) or simple rules. It picks people, never places. |
@@ -114,6 +116,10 @@ Then commit and deploy.
 | `server/checkout.ts` | Bilt Checkout sessions |
 | `server/string.ts` | String search and parsing |
 | `server/where.ts` | Neighborhood from a point |
+| `server/web.ts` | String fetch and browser, capped per hour |
+| `server/tables.ts` | Resy tables through String |
+| `server/menu.ts` | Menu price through String, signed for checkout |
+| `src/screens/tables.tsx` | Find a table, watches, and the watcher that runs on every screen |
 | `server/match.ts` | Claude tags and matching |
 | `shared/data.ts` | Places and sample locals |
 | `scripts/snapshot.ts` | Refresh saved hours |

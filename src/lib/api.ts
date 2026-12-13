@@ -26,6 +26,10 @@ export function useApi<T = any>(path: string | null) {
 export type PlaceInfo = { found: boolean; open?: boolean; hours?: string; price?: string; rating?: number; reviews?: number; busyNow?: string; quietHours?: string; stale?: boolean; checkedAt: number }
 export type Status = { available: boolean; signedIn: boolean; checkout: boolean }
 export type Summary = { tier: string | null; points: number | null; biltCash: number | null; lease: { neighborhood: string | null; city: string | null } | false | null; hasCard: boolean | null }
+export type MenuPrice = { placeId: string; item: string; cents: number; checkedAt: number; live: boolean; source: string | null; sig: string; note?: string }
+export type Table = { time: string; at: string; seating: string | null }
+export type Tables = { placeId: string; date: string; party: number; tables: Table[]; url: string; checkedAt: number; error?: string }
+export const clockAt = (t: number) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
 export type Slot = { time: string; raw: string; date: string; inApp: boolean; url: string | null }
 
 // Hours are shared by many screens, so ask once per page load.

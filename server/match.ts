@@ -11,7 +11,7 @@ const seen = new Map<string, unknown>()
 let used = 0, hour = 0
 const CAP = 120
 
-async function ask<T>(system: string, content: string, schema: Record<string, unknown>): Promise<T | null> {
+export async function ask<T>(system: string, content: string, schema: Record<string, unknown>): Promise<T | null> {
   if (!client) return null
   const key = system.slice(0, 40) + content
   if (seen.has(key)) return seen.get(key) as T

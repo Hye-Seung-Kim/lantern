@@ -5,6 +5,8 @@ import { matchLocals, tagsFrom } from '../shared/match.ts'
 import { createApp } from '../server/app.ts'
 import { orderFor, placeOf } from '../server/checkout.ts'
 import { parsePlace } from '../server/string.ts'
+import { around, verified } from '../server/menu.ts'
+import { parseResy } from '../server/tables.ts'
 
 test('a quiet café reader gets Mina first, and never a place', () => {
   const tags = tagsFrom({ cats: ['Cafés'], vibes: ['Quiet'], note: 'places to eat alone' })
@@ -50,4 +52,26 @@ test('a payment read back from Bilt names its place', async () => {
     const r = await createApp({ biltLogin: false }).request('/api/checkout/session-123')
     assert.deepEqual(await r.json(), { status: 'COMPLETED', paid: true, placeId: 'retro-polish' })
   } finally { globalThis.fetch = real; process.env = env }
+})
+test('Resy tables are read from the time and seating lines only', () => {
+  const md = ['Time', 'All Day6:00 AM6:30 AM7:00 PM', '## dinner', '7:00 PM', 'Counter', '7:00 PM', 'Dining Room', '7:15 PM', 'Dining Room', '9:30 PM', 'Notify', 'Reservations open 14 days in advance at 9am.'].join('\n')
+  assert.deepEqual(parseResy(md), [
+    { time: '7:00 PM', at: '19:00', seating: 'Counter' }, { time: '7:00 PM', at: '19:00', seating: 'Dining Room' },
+    { time: '7:15 PM', at: '19:15', seating: 'Dining Room' }, { time: '9:30 PM', at: '21:30', seating: null }])
+  assert.deepEqual(parseResy('# Arthur\nNo tables'), [])
+})
+test('checkout only takes a menu price this server signed', async () => {
+  const env = { ...process.env }
+  process.env.PRICE_KEY = 'test-key'
+  try {
+    const { createHmac } = await import('node:crypto')
+    const at = Date.now(), sig = createHmac('sha256', 'test-key').update(`oxomoco|2900|${at}`).digest('base64url')
+    assert.equal(verified('oxomoco', { cents: 2900, checkedAt: at, sig }), true)
+    assert.equal(verified('oxomoco', { cents: 100, checkedAt: at, sig }), false)
+    assert.equal(verified('chinta', { cents: 2900, checkedAt: at, sig }), false)
+    assert.equal(verified('oxomoco', { cents: 2900, checkedAt: at - 3 * 60 * 60_000, sig }), false)
+    assert.equal(verified('oxomoco', undefined), false)
+  } finally { process.env = env }
+  assert.match(around('Mango 10\nLamb Barbacoa Tacos squash blossom $28', 'Lamb barbacoa tacos')!, /\$28/)
+  assert.equal(around('Mango 10', 'Pad Thai'), null)
 })

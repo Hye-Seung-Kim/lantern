@@ -4,7 +4,9 @@ import { PLACES, STUDIOS } from '../shared/data.ts'
 import * as bilt from './bilt.ts'
 import * as checkout from './checkout.ts'
 import { match, readTags } from './match.ts'
+import { menuPrice, verified } from './menu.ts'
 import { placeInfo } from './string.ts'
+import { tables } from './tables.ts'
 import { where } from './where.ts'
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -161,8 +163,9 @@ export function createApp({ biltLogin }: { biltLogin: boolean }) {
     const b = await c.req.json().catch(() => ({})) as any
     const p = PLACES.find((x) => x.id === b.placeId)
     if (!p?.usual) return c.json({ error: 'Nothing to pay for here.' }, 400)
-    // The price comes from our list, never from the page.
-    const cents = b.perk === true ? Math.round(p.usual.cents * 0.9) : p.usual.cents
+    // The price comes from our list, or from a menu read our server signed. Never from the page itself.
+    const base = verified(p.id, b.price) ? b.price.cents as number : p.usual.cents
+    const cents = b.perk === true ? Math.round(base * 0.9) : base
     const origin = biltLogin ? `http://localhost:${process.env.PUBLIC_PORT ?? 45454}` : new URL(c.req.url).origin
     const s = await checkout.createSession({ placeId: p.id, placeName: p.name, item: p.usual.item, cents, origin })
     return c.json({ ...s, cents })
@@ -175,6 +178,20 @@ export function createApp({ biltLogin }: { biltLogin: boolean }) {
   })
 
   // ---- String ----
+  app.get('/api/price/:id', async (c) => {
+    const p = PLACES.find((x) => x.id === c.req.param('id'))
+    if (!p?.usual) return c.json({ error: 'Nothing to pay for here.' }, 404)
+    return c.json(await menuPrice(p.id))
+  })
+  app.get('/api/tables/:id', async (c) => {
+    const p = PLACES.find((x) => x.id === c.req.param('id'))
+    const date = c.req.query('date') ?? '', party = Number(c.req.query('party') ?? 2)
+    if (!p?.resy) return c.json({ error: 'This place isn’t on Resy.' }, 404)
+    if (!DATE.test(date) || !(party >= 1 && party <= 8)) return c.json({ error: 'Pick a date and party.' }, 400)
+    const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/New_York' }).format(new Date())
+    if (date < today || Date.parse(date) - Date.parse(today) > 30 * 86_400_000) return c.json({ error: 'Pick a date in the next month.' }, 400)
+    return c.json(await tables(p.id, date, party))
+  })
   app.get('/api/place/:id', async (c) => {
     const p = PLACES.find((x) => x.id === c.req.param('id'))
     if (!p) return c.json({ error: 'Unknown place.' }, 404)

@@ -11,6 +11,7 @@ import * as L from './screens/locals.tsx'
 import * as H from './screens/hellos.tsx'
 import * as P from './screens/spots.tsx'
 import * as U from './screens/me.tsx'
+import * as T from './screens/tables.tsx'
 
 const Screens = lazy(() => import('./screens/index.tsx'))
 
@@ -27,7 +28,7 @@ function Guard() {
   return <Routes>
     <Route path="/" element={<S.Welcome />} />
     <Route path="/start/connect" element={<S.Connect />} /><Route path="/start/hood" element={<S.Hood />} /><Route path="/start/taste" element={<S.Taste />} /><Route path="/start/tags" element={<S.Tags />} /><Route path="/start/visits" element={<S.PastVisits />} /><Route path="/start/nudges" element={<S.Nudges />} /><Route path="/start/finding" element={<S.Finding />} /><Route path="/start/meet" element={<S.Meet />} />
-    <Route path="/map" element={<M.Home />} /><Route path="/map/explore" element={<M.Explore />} /><Route path="/find" element={<M.Find />} /><Route path="/place/:id" element={<M.PlacePage />} /><Route path="/booked/:id" element={<M.Booked />} /><Route path="/classes" element={<M.Classes />} />
+    <Route path="/map" element={<M.Home />} /><Route path="/map/explore" element={<M.Explore />} /><Route path="/find" element={<M.Find />} /><Route path="/tables" element={<T.FindTable />} /><Route path="/tables/watching" element={<T.Watching />} /><Route path="/place/:id" element={<M.PlacePage />} /><Route path="/booked/:id" element={<M.Booked />} /><Route path="/classes" element={<M.Classes />} />
     <Route path="/locals" element={<L.Locals />} /><Route path="/locals/masters" element={<L.Masters />} /><Route path="/locals/empty" element={<L.Empty />} /><Route path="/locals/:id" element={<L.Profile />} /><Route path="/locals/:id/rules" element={<L.Rules />} /><Route path="/locals/:id/quiet" element={<L.Quiet />} /><Route path="/rules" element={<L.Rules />} />
     <Route path="/hellos" element={<H.Hellos />} /><Route path="/hellos/:id" element={<H.Chat />} /><Route path="/hellos/:id/meet" element={<H.MeetUp />} />
     <Route path="/spots" element={<P.Spots />} /><Route path="/spots/visits" element={<P.Visits />} /><Route path="/spots/:id" element={<P.Spot />} /><Route path="/spots/:id/regular" element={<P.Regular />} /><Route path="/spots/:id/feedback" element={<P.Feedback />} /><Route path="/spots/:id/closed" element={<P.Closed />} /><Route path="/pay/:id" element={<P.Pay />} /><Route path="/pay/:id/return" element={<P.PayReturn />} /><Route path="/invite" element={<P.Invite />} />
@@ -36,4 +37,4 @@ function Guard() {
     <Route path="/screens" element={<Suspense><Screens /></Suspense>} /><Route path="*" element={<M.NotFound />} />
   </Routes>
 }
-createRoot(document.getElementById('root')!).render(<BrowserRouter><div className="phone"><Clock /><Guard /><i className="homebar" /></div></BrowserRouter>)
+createRoot(document.getElementById('root')!).render(<BrowserRouter><div className="phone"><Clock /><Guard /><T.Watcher /><i className="homebar" /></div></BrowserRouter>)
