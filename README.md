@@ -20,7 +20,7 @@ Live: https://lantern-greenpoint.netlify.app
 The idea in one picture: a new neighborhood starts in fog, and each place you become a regular at lights up.
 
 - **Fog to light.** Places glow on the map after 3 visits. Streets you haven't explored stay foggy, and the app nudges you toward one with a local who knows it.
-- **A mascot with moods.** Usual, the lantern, is curious, happy, sleepy, shy or surprised depending on the screen, so empty and error states still feel friendly.
+- **A mascot with moods.** Usual, the lantern, is curious, happy, sleepy, shy or surprised depending on the screen, so empty and error states still feel friendly. Its eyes wander, blink, and look toward where you tap or type, and stay still for people who ask for less motion.
 - **Phone first.** Full height on phones (`100dvh`), safe areas for the notch and home bar, no tap flash, and a framed phone on desktop. The Netlify badge was turned off because it covered the bottom buttons.
 - **Honest data.** Every hour shown says when String checked it. A visit only counts after the payment is read back as paid. Sample people are labeled as sample.
 - **Accessible.** Visible focus rings, labeled icon buttons and tabs, sheets that close with Escape, and less motion for people who ask for it (`prefers-reduced-motion`).
