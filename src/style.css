@@ -1,4 +1,4 @@
-:root{--lamp:#FFAA09;--deep:#FF7A00;--cream:#FFF9F0;--ink:#141418;--mute:#6b6b74;--mid:rgba(20,20,24,.55);--faint:rgba(20,20,24,.4);--line:rgba(20,20,24,.07);--soft:#F3EDE6;--white:rgba(255,255,255,.92);--brown:#8A4300;--blue:#3F63C9;--glow:linear-gradient(90deg,#FFB852,#FF851F);--sh:0 6px 20px rgba(140,82,26,.08);--sh-s:0 2px 8px rgba(140,82,26,.07);--out:cubic-bezier(.23,1,.32,1);--top:max(env(safe-area-inset-top),14px);--bot:max(env(safe-area-inset-bottom),20px)}
+:root{--lamp:#FFAA09;--deep:#FF7A00;--cream:#FFF9F0;--ink:#141418;--mute:#6b6b74;--mid:rgba(20,20,24,.55);--faint:rgba(20,20,24,.4);--line:rgba(20,20,24,.07);--soft:#F3EDE6;--white:rgba(255,255,255,.92);--brown:#8A4300;--blue:#3F63C9;--glow:linear-gradient(90deg,#FFB852,#FF851F);--sh:0 6px 20px rgba(140,82,26,.08);--sh-s:0 2px 8px rgba(140,82,26,.07);--out:cubic-bezier(.23,1,.32,1);--in-out:cubic-bezier(.77,0,.175,1);--top:max(env(safe-area-inset-top),14px);--bot:max(env(safe-area-inset-bottom),20px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body,#root{height:100%;margin:0}
 body{font-family:'Geist Variable',system-ui,sans-serif;font-size:15px;line-height:1.4;letter-spacing:-.005em;color:var(--ink);background:var(--cream);overscroll-behavior:none;-webkit-font-smoothing:antialiased}
@@ -79,6 +79,7 @@ h2{font-size:20px;font-weight:500;line-height:1.22;letter-spacing:-.02em;margin:
 .one{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.new{display:block;width:9px;height:9px;border-radius:50%;background:#FF9431;margin:10px 0 0 auto}.now{font-size:28px;font-weight:500;letter-spacing:-.03em;line-height:1.15}
 .tabs{height:64px;border-radius:32px;background:#fff;box-shadow:0 8px 12px rgba(115,71,26,.12);display:grid;grid-template-columns:repeat(5,1fr);padding:0 22px}.tabs a{display:grid;place-items:center;color:#9c9ca3;position:relative;border-radius:20px}.tabs a.on{color:var(--ink)}.tabs .dot{position:absolute;width:9px;height:9px;border-radius:50%;background:#FF9431;border:1.5px solid #fff;left:calc(50% + 6px);top:17px}
 .meetcard{padding:0;overflow:hidden}.meetcard>i{display:block;height:90px;background:linear-gradient(#FFB06E,#F6ABC3)}.meetcard>div{padding:16px 18px 18px}
+.usual .eyes{will-change:transform}.usual.blinks .eye{transform-box:fill-box;transform-origin:center;animation:usual-blink 4.6s var(--blink-delay,0s) infinite}@keyframes usual-blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 .usual{-webkit-mask-image:radial-gradient(closest-side,#000 78%,transparent);mask-image:radial-gradient(closest-side,#000 78%,transparent)}
 .pcard .sky{display:flex;align-items:flex-start}.note+.card{margin-top:16px}
 .map .maplibregl-ctrl-bottom-right{bottom:var(--attr,0px)}

@@ -4,9 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { LOCALS, type Local, type Tone } from '../shared/data.ts'
 import { useStore } from './lib/store.ts'
 
-export type Mood = 'neutral' | 'sleepy' | 'curious' | 'shy' | 'surprised' | 'happy' | 'glad' | 'proud' | 'newcomer' | 'lamplighter'
-export const Usual = ({ mood = 'neutral', size = 100, className = '' }: { mood?: Mood; size?: number; className?: string }) =>
-  <img className={`usual ${className}`} src={`/assets/usual-${mood}.svg`} width={size} height={size} alt="" draggable={false} />
+export { Usual, type Mood } from './Usual.tsx'
 
 /** Figma icon drawn as a mask, so one file works in white, ink and grey. */
 export const Icon = ({ n, w, h }: { n: string; w: number; h: number }) => <i className="ico" style={{ width: w, height: h, maskImage: `url(/assets/${n}.svg)`, WebkitMaskImage: `url(/assets/${n}.svg)` }} />
