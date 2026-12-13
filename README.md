@@ -9,7 +9,7 @@ Built at EEG/HACK AT BILT, December 2026. Entered for the Bilt and String tracks
 | Tech | What Lantern does with it |
 |---|---|
 | **Bilt** | Sign-in, points, tier and lease (MCP). Real tables and classes, booked in the app where the place allows it. Pay at a place with Bilt Checkout, and the paid session counts as a visit. |
-| **String** | Live web data for every place: hours, open now, price, rating, how busy it is right now. The "Open now" and "Under $$" filters, the "Until 11 pm" on a plan, and the screen that notices when a shop has closed for good all come from String. |
+| **String** | Live web data for every place: hours, open now, price, rating, how busy it is right now. String also read each shop's own menu to set what you pay. The "Open now" and "Under $$" filters, the "Until 11 pm" on a plan, and the screen that notices when a shop has closed for good all come from String. |
 | **Claude** | Turns what a newcomer writes into taste tags and picks the 3 locals closest to them, with a short reason. It picks people, never places. |
 | **OpenStreetMap** | Your neighborhood from your location (Nominatim) and the map tiles (OpenFreeMap, drawn with MapLibre). |
 
@@ -76,7 +76,8 @@ The Checkout page on staging is behind a password. Ask the Bilt team for it. Nev
 | Your neighborhood | OpenStreetMap (Nominatim), from your location rounded to about 100 m. Asked by our server, one call a second, cached. |
 | Map | MapLibre and OpenFreeMap |
 | Taste tags and matching | Claude (`claude-opus-5-5`) or simple rules. It picks people, never places. |
-| Locals, their chat, requests, regulars' table, prices, 10% perk | Sample, in `shared/data.ts`. Not real Bilt members. |
+| What you pay for | Real menu items and prices for 11 places, read with String from each shop's own menu or ordering page (December 2026). The source is kept in `shared/data.ts` and the pay screen says "Menu price". Arthur posts no prices online and WORD is a bookstore, so those two say "Demo price". |
+| Locals, their chat, requests, regulars' table, 10% perk | Sample, in `shared/data.ts`. Not real Bilt members. |
 
 Outside Greenpoint there are no places or locals yet. A user there sees "No locals here yet".
 
