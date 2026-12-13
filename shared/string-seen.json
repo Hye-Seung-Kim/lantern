@@ -1,0 +1,63 @@
+{
+  "checkedAt": "2026-12-12T18:00:00-05:00",
+  "places": {
+    "retro-polish": {
+      "hours": "Open · Closes 11 PM",
+      "price": "$20–30",
+      "rating": 4.6,
+      "reviews": 157,
+      "busyNow": "Not busy"
+    },
+    "le-gamin": {
+      "hours": "Open · Closes 11 PM",
+      "price": "$30–40",
+      "rating": 4.4,
+      "reviews": 576
+    },
+    "le-fanfare": {
+      "hours": "Open · Closes 11 PM",
+      "price": "$30–80",
+      "rating": 4.5,
+      "reviews": 711
+    },
+    "soft-bar": {
+      "hours": "Open · Closes 10 PM",
+      "price": "$10–20",
+      "rating": 4.5,
+      "reviews": 217,
+      "busyNow": "Less busy than usual"
+    },
+    "eavesdrop": {
+      "hours": "Open · Closes 2 AM",
+      "price": "$10–50",
+      "rating": 4.4,
+      "reviews": 532,
+      "busyNow": "Less busy than usual"
+    },
+    "radio-star": {
+      "hours": "Open · Closes 11:30 PM",
+      "price": "$20–60",
+      "rating": 4.5,
+      "reviews": 271,
+      "busyNow": "Less busy than usual"
+    },
+    "chinta": {
+      "hours": "Open · Closes 10:15 PM",
+      "price": "$20–40",
+      "rating": 4.8,
+      "reviews": 1214,
+      "busyNow": "A little busy"
+    },
+    "rule-of-thirds": {
+      "hours": "Open · Closes 11 PM",
+      "rating": 4.3,
+      "reviews": 1777,
+      "busyNow": "As busy as it gets"
+    },
+    "word": {
+      "hours": "Open · Closes 7 PM",
+      "rating": 4.7,
+      "reviews": 292
+    }
+  }
+}

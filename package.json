@@ -1,0 +1,36 @@
+{
+  "name": "lantern",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n web,api \"vite --port 45454 --strictPort\" \"tsx watch --env-file-if-exists=.env server/local.ts\"",
+    "build": "tsc --noEmit && vite build",
+    "start": "npm run build && PORT=45454 tsx --env-file-if-exists=.env server/local.ts",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource/momo-trust-display": "^5.3.1",
+    "@hono/node-server": "^2.1.11",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "hono": "^5.0.2",
+    "html-to-image": "^1.11.13",
+    "maplibre-gl": "^6.22.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.4"
+  },
+  "devDependencies": {
+    "@netlify/functions": "^7.0.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}
