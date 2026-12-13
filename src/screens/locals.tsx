@@ -1,8 +1,9 @@
 import { useNavigate, useParams, useSearchParams } from 'react-router'
-import { local, place, type Local } from '../../shared/data.ts'
+import { local, type Local } from '../../shared/data.ts'
+import { overlap } from '../../shared/match.ts'
 import { matchesOf, set, useStore } from '../lib/store.ts'
 import { sayHi } from '../lib/chat.ts'
-import { Avatar, Badge, Btn, Card, MiniMap, PersonRow, Row, SampleNote, Screen, Small, Title, Usual, masters } from '../ui.tsx'
+import { Avatar, Badge, Btn, Card, PersonRow, Row, SampleNote, Screen, Small, Title, Usual, masters } from '../ui.tsx'
 import { NotFound } from './map.tsx'
 
 /** First hello goes through the house rules once. */
@@ -26,11 +27,22 @@ export function Profile() {
   if (!l) return <NotFound />
   return <Screen back tabs foot={<Btn onClick={() => hello(l.id)}>{s.chats[l.id]?.length ? `Open chat with ${l.name}` : `Say hi to ${l.name}`}</Btn>}>
     <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: 18 }}><Avatar l={l} size={72} /><div className="title" style={{ margin: 0 }}><h1>{l.name}</h1><p style={{ fontSize: 13 }}>{l.hood} · {l.since.replace('Greenpoint local', 'local').replace('Williamsburg local', 'local')}</p></div></div>
-    <div className="chips" style={{ marginBottom: 14 }}><Badge tone="white">Sample local</Badge><Badge tone="white">Replies fast</Badge>{l.master && <Badge tone="glow">Master</Badge>}</div>
+    <div className="who-meta">{l.master && <Badge tone="glow">Master</Badge>}<span>Sample local · Replies in 1h</span></div>
     <div className="stats"><div className="stat"><b className="num">{l.spots.length}</b><small>lit spots</small></div><div className="stat"><b className="num">{l.brought}</b><small>people brought</small></div><div className="stat"><b className="num">{l.rating}</b><small>rating</small></div></div>
-    {!!l.spots.length && <><h3>{l.name}’s lit spots</h3><MiniMap dots={l.spots.map((x) => place(x)!)} /></>}
-    <Card className="pad flat" style={{ marginTop: 16, color: 'var(--mute)' }}>“{l.quote}”</Card>
+    <Taste l={l} mine={s.tags} />
   </Screen>
+}
+
+// Their taste set against yours, from what you told Usual when you started.
+const pair = (t: string[]) => t.includes('Quiet') && t.includes('Cafés') ? ['Quiet cafés', ...t.filter((x) => x !== 'Quiet' && x !== 'Cafés')] : t
+function Taste({ l, mine }: { l: Local; mine: string[] }) {
+  const both = overlap(mine, l), rest = l.tags.filter((t) => !both.includes(t))
+  const [His, he] = l.they === 'she' ? ['Her', 'She'] : l.they === 'he' ? ['His', 'He'] : ['Their', 'They']
+  return <><h3 className="taste-h">{His} taste</h3>
+    <Card className="pad taste"><p className="quote">“{l.quote}”</p>
+      {both.length > 0 && <><small>You both like</small><div className="chips">{pair(both).map((t) => <Badge key={t} tone="glow">{t}</Badge>)}</div></>}
+      {rest.length > 0 && <><small>{both.length ? `${he} also ${l.they === 'they' ? 'love' : 'loves'}` : `${he} ${l.they === 'they' ? 'love' : 'loves'}`}</small><p>{pair(rest).join(' · ')}</p></>}
+    </Card></>
 }
 
 const People = ({ list, hello }: { list: Local[]; hello: (id: string) => void }) => <>{list.map((l) => <PersonRow key={l.id} l={l} onClick={() => hello(l.id)} right={<Badge tone="glow">Master</Badge>} />)}</>
