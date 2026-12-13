@@ -2,7 +2,16 @@
 
 Find your usual in a new city. Lantern matches someone who just moved to Greenpoint with locals who share their taste. The local picks the place. After 3 visits you're a regular and the spot lights up on your map.
 
-Built for the Bilt track at EEG/HACK AT BILT.
+Built at EEG/HACK AT BILT, December 2026.
+
+## What it's built on
+
+| Tech | What Lantern does with it |
+|---|---|
+| **Bilt** | Sign-in, points, tier and lease (MCP). Real tables and classes, booked in the app where the place allows it. Pay at a place with Bilt Checkout, and the paid session counts as a visit. |
+| **String** | Live web data for every place: hours, open now, price, rating, how busy it is right now. The "Open now" and "Under $$" filters, the "Until 11 pm" on a plan, and the screen that notices when a shop has closed for good all come from String. |
+| **Claude** | Turns what a newcomer writes into taste tags and picks the 3 locals closest to them, with a short reason. It picks people, never places. |
+| **OpenStreetMap** | Your neighborhood from your location (Nominatim) and the map tiles (OpenFreeMap, drawn with MapLibre). |
 
 Live: https://lantern-greenpoint.netlify.app
 
@@ -97,7 +106,9 @@ Then commit and deploy.
 | `shared/data.ts` | Places and sample locals |
 | `scripts/snapshot.ts` | Refresh saved hours |
 
-## What we need from Bilt
+## Feedback for sponsors
+
+### Bilt
 
 1. **Points for real visits.** MCP can read points but an app can't award them.
 2. **Member-to-member rewards.** A local who brings someone in should earn something.
@@ -106,6 +117,11 @@ Then commit and deploy.
 5. **A merchant id that works in both MCP and Checkout.** Checkout is fixed to one merchant.
 6. **More places that book in the app.** Of the 12 we checked, one did.
 7. **MCP sign-in for hosted apps.** It only returns to localhost.
+
+### String
+
+1. **Search can return a different shop with a similar name.** We keep a result only when its street address matches ours.
+2. **The keyless allowance ran out within a day of building.** A key fixed it. A note on the limit up front would save a surprise during a demo.
 
 ## Netlify
 
