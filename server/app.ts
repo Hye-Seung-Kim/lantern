@@ -5,6 +5,7 @@ import * as bilt from './bilt.ts'
 import * as checkout from './checkout.ts'
 import { match, readTags } from './match.ts'
 import { placeInfo } from './string.ts'
+import { where } from './where.ts'
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 const TIME = /^\d{2}:\d{2}(:\d{2})?$/
@@ -178,6 +179,13 @@ export function createApp({ biltLogin }: { biltLogin: boolean }) {
     const p = PLACES.find((x) => x.id === c.req.param('id'))
     if (!p) return c.json({ error: 'Unknown place.' }, 404)
     return c.json(await placeInfo(p.id, p.name, p.address))
+  })
+
+  // ---- Where you are ----
+  app.get('/api/where', async (c) => {
+    const lat = Number(c.req.query('lat')), lng = Number(c.req.query('lng'))
+    if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) return c.json({ error: 'Unknown place.' }, 400)
+    return c.json(await where(lat, lng))
   })
 
   // ---- Matching ----

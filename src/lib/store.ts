@@ -6,7 +6,7 @@ export type Booking = { id: string; placeId: string; date: string; time: string;
 export type Msg = { id: string; me?: boolean; text?: string; placeId?: string; at: number }
 export type State = {
   v: 1; onboarded: boolean; sample: boolean; name: string; joinedAt: number
-  hoodFrom: 'lease' | 'picked' | null; location: boolean; cats: string[]; vibes: string[]; note: string; tags: string[]
+  hoodFrom: 'lease' | 'location' | 'picked' | null; location: boolean; cats: string[]; vibes: string[]; note: string; tags: string[]
   matches: { id: string; reason: string }[]; agreed: boolean; chats: Record<string, Msg[]>; unread: string[]; muted: string[]; blocked: string[]
   saved: string[]; visits: Visit[]; bookings: Booking[]; feedback: Record<string, string>; nudges: 'once' | 'twice' | 'off'
   data: { lease: boolean; card: boolean; taste: boolean }; publicOnly: boolean

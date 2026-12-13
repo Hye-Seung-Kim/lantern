@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { CATS, LOCALS, VIBES, local } from '../../shared/data.ts'
 import { matchLocals, tagsFrom } from '../../shared/match.ts'
 import MapView from '../Map.tsx'
-import { HOME, api, useApi, type Status, type Summary } from '../lib/api.ts'
+import { HOME, api, metres, useApi, type Status, type Summary } from '../lib/api.ts'
 import { loadSample, matchesOf, set, shareLocation, useStore } from '../lib/store.ts'
 import { Avatar, Badge, Btn, Card, Chip, Icon, Row, SampleNote, Screen, Sheet, Title, Toggle, Usual } from '../ui.tsx'
 
@@ -54,10 +54,31 @@ export function Hood() {
   const st = useApi<Status>('/bilt/status')
   const me = useApi<Summary>(st.data?.signedIn && s.data.lease ? '/bilt/summary' : null)
   const l = me.data?.lease, fromLease = !!l && /greenpoint/i.test(`${l.neighborhood}`)
-  const go = () => { set({ hoodFrom: fromLease ? 'lease' : 'picked' }); nav('/start/taste') }
+  // With location on, the map shows where you really are and names that neighborhood.
+  const [here, setHere] = useState<{ lat: number; lng: number } | null>(null), [at, setAt] = useState<{ hood: string | null; area: string | null } | null>(null)
+  useEffect(() => {
+    setHere(null); setAt(null)
+    if (!s.location || !navigator.geolocation) return
+    let on = true
+    navigator.geolocation.getCurrentPosition((p) => {
+      if (!on) return
+      const c = { lat: p.coords.latitude, lng: p.coords.longitude }
+      setHere(c)
+      api<{ hood: string | null; area: string | null }>(`/where?lat=${c.lat.toFixed(3)}&lng=${c.lng.toFixed(3)}`).then((w) => on && setAt(w), () => on && setAt({ hood: null, area: null }))
+    }, () => {}, { timeout: 10_000, maximumAge: 60_000 })
+    return () => { on = false }
+  }, [s.location])
+  const named = at?.hood ?? at?.area ?? null
+  const inHood = !here ? true : at?.hood ? /greenpoint/i.test(at.hood) : metres(here, HOME) < 1600
+  const away = !!here && !!at && !inHood && !fromLease
+  const label = !here ? 'Greenpoint, Brooklyn' : !at ? 'Finding you' : named ? [at.hood, at.area].filter(Boolean).join(', ') : 'You are here'
+  const go = () => {
+    if (away) return nav(`/locals/empty?hood=${encodeURIComponent((named ?? 'your hood').slice(0, 30))}`)
+    set({ hoodFrom: fromLease ? 'lease' : here && inHood ? 'location' : 'picked' }); nav('/start/taste')
+  }
   return <Screen back="/start/connect" step={2} foot={<><Btn onClick={go}>Yes, that’s me</Btn><Btn kind="text" onClick={() => setPick(true)}>Change neighborhood</Btn></>}>
-    <Title sub={fromLease ? 'From your lease. You can change it.' : l === false ? 'No lease on Bilt yet, so pick your hood.' : 'You can change it.'}>Is this your hood?</Title>
-    <div className="hoodmap"><MapView still pins={[{ id: 'h', ...HOME, kind: 'lit' }]} zoom={13.4} pad={{ top: 0, bottom: 0, left: 0, right: 0 }} /><span className="tag">Greenpoint, Brooklyn</span></div>
+    <Title sub={fromLease ? 'From your lease. You can change it.' : away ? `You’re in ${named ?? 'another hood'}. Lantern is live in Greenpoint first.` : here && at ? 'From your location. You can change it.' : l === false ? 'No lease on Bilt yet, so pick your hood.' : 'You can change it.'}>Is this your hood?</Title>
+    <div className="hoodmap"><MapView still pins={here ? [{ id: 'you', ...here, kind: 'you' }] : [{ id: 'h', ...HOME, kind: 'lit' }]} zoom={here ? 14.2 : 13.4} pad={{ top: 0, bottom: 0, left: 0, right: 0 }} /><span className="tag">{label}</span></div>
     <Card className="flat"><Row title="Share location while using Lantern" right={<Toggle label="Share location" on={s.location} set={(v) => shareLocation(v, setErr)} />} /></Card>
     {err && <p className="note" role="status">{err}</p>}
     {pick && <Sheet label="Change neighborhood" close={() => setPick(false)}><h2>Your neighborhood</h2><p className="sub">Lantern is live in Greenpoint first.</p>
